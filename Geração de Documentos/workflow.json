@@ -1,0 +1,547 @@
+{
+  "name": "Geração de Documentos",
+  "nodes": [
+    {
+      "parameters": {
+        "siteId": "",
+        "libraryId": "",
+        "fileLocator": {
+          "__rl": true,
+          "value": "={{ $('Formata dados').item.json.modeloDoContrato }}",
+          "mode": "path"
+        }
+      },
+      "type": "n8n-nodes-microsoft-sharepoint.sharepoint",
+      "typeVersion": 1,
+      "position": [992, 224],
+      "id": "378965d0-0fbf-4a99-8fca-5aeff1ac3e03",
+      "name": "Get template - Contrato",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const configuracoes = $('Define configurações').item.json;\n\nlet caminhoDosModelos = `${configuracoes.CAMINHO_DA_PASTA_DE_MODELOS}/${$input.item.json.servico}`;\n\n$input.item.json.modeloDaProcuracao = `${caminhoDosModelos}/Modelo de Procuração.docx`;\n\n$input.item.json.modeloDoContrato = `${caminhoDosModelos}/Modelo de Contrato.docx`;\n\n$input.item.json.pastaDoCliente = `${configuracoes.CAMINHO_DA_PASTA_DE_CLIENTES}/${$input.item.json.servico}/${$input.item.json.nome}`;\n\n$input.item.json.nomeDaProcuracaoGerada = `Procuração - ${$input.item.json.nome}`;\n\n$input.item.json.nomeDoContratoGerado = `Contrato - ${$input.item.json.nome}`;\n\nreturn $input.item;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [544, 32],
+      "id": "d69f2dd5-b528-4ba9-8bf6-77cef23a0e6e",
+      "name": "Formata dados"
+    },
+    {
+      "parameters": {
+        "siteId": "",
+        "libraryId": "",
+        "fileLocator": {
+          "__rl": true,
+          "value": "={{ $('Formata dados').item.json.modeloDaProcuração }}",
+          "mode": "path"
+        }
+      },
+      "type": "n8n-nodes-microsoft-sharepoint.sharepoint",
+      "typeVersion": 1,
+      "position": [992, -160],
+      "id": "c386417d-5cf0-4051-8b50-2ac843d31f09",
+      "name": "Baixa template da procuração",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "renderTemplate",
+        "data": "={{ $('Formata dados').item.json }}",
+        "binaryPropertyName": "file"
+      },
+      "type": "@devantage/n8n-nodes-docx-utils.docxUtils",
+      "typeVersion": 1,
+      "position": [1216, -160],
+      "id": "c4e62c43-a237-4b93-a619-7efd7598f093",
+      "name": "Renderiza template da procuração"
+    },
+    {
+      "parameters": {
+        "operation": "convertToPDF",
+        "binaryPropertyName": "file"
+      },
+      "type": "@devantage/n8n-nodes-docx-utils.docxUtils",
+      "typeVersion": 1,
+      "position": [1440, -64],
+      "id": "06ebfe82-dc90-40cb-a7dc-64d5a5406fb8",
+      "name": "Converte template renderizando da procuração para PDF"
+    },
+    {
+      "parameters": {
+        "operation": "convertToPDF",
+        "binaryPropertyName": "file"
+      },
+      "type": "@devantage/n8n-nodes-docx-utils.docxUtils",
+      "typeVersion": 1,
+      "position": [1440, 320],
+      "id": "a14698d7-e502-4dda-8332-853ac0d19d8e",
+      "name": "Converte template renderizando do contrato para PDF"
+    },
+    {
+      "parameters": {
+        "operation": "renderTemplate",
+        "data": "={{ $('Formata dados').item.json }}",
+        "binaryPropertyName": "file"
+      },
+      "type": "@devantage/n8n-nodes-docx-utils.docxUtils",
+      "typeVersion": 1,
+      "position": [1216, 224],
+      "id": "ddd16658-69c7-43c5-9862-a9aa92246c81",
+      "name": "Renderiza template do contrato"
+    },
+    {
+      "parameters": {
+        "operation": "uploadFile",
+        "siteId": "",
+        "libraryId": "",
+        "parentLocator": {
+          "__rl": true,
+          "value": "={{ $('Formata dados').item.json.pastaDoCliente }}",
+          "mode": "path"
+        },
+        "fileName": "={{ $('Formata dados').item.json.nomeDaProcuracaoGerada }}.docx",
+        "binaryPropertyName": "file"
+      },
+      "type": "n8n-nodes-microsoft-sharepoint.sharepoint",
+      "typeVersion": 1,
+      "position": [1440, -256],
+      "id": "8d2b2faa-df82-43ba-b810-88e98dbda612",
+      "name": "Salva template renderizado da procuração em DOCX",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "uploadFile",
+        "siteId": "",
+        "libraryId": "",
+        "parentLocator": {
+          "__rl": true,
+          "value": "={{ $('Formata dados').item.json.pastaDoCliente }}",
+          "mode": "path"
+        },
+        "fileName": "={{ $('Formata dados').item.json.nomeDoContratoGerado }}.docx",
+        "binaryPropertyName": "file"
+      },
+      "type": "n8n-nodes-microsoft-sharepoint.sharepoint",
+      "typeVersion": 1,
+      "position": [1440, 128],
+      "id": "a1ef7a9a-e438-4e4a-a91e-37e69e419b3b",
+      "name": "Salva template renderizado do contrato em DOCX",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "uploadFile",
+        "siteId": "",
+        "libraryId": "",
+        "parentLocator": {
+          "__rl": true,
+          "value": "={{ $('Formata dados').item.json.pastaDoCliente }}",
+          "mode": "path"
+        },
+        "fileName": "={{ $('Formata dados').item.json.nomeDaProcuracaoGerada }}.pdf",
+        "binaryPropertyName": "file"
+      },
+      "type": "n8n-nodes-microsoft-sharepoint.sharepoint",
+      "typeVersion": 1,
+      "position": [1664, -64],
+      "id": "2ca2c809-5761-4d59-9132-bf7d14d03355",
+      "name": "Salva template renderizado da procuração em PDF",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "operation": "uploadFile",
+        "siteId": "",
+        "libraryId": "",
+        "parentLocator": {
+          "__rl": true,
+          "value": "={{ $('Formata dados').item.json.pastaDoCliente }}",
+          "mode": "path"
+        },
+        "fileName": "={{ $('Formata dados').item.json.nomeDoContratoGerado }}.pdf",
+        "binaryPropertyName": "file"
+      },
+      "type": "n8n-nodes-microsoft-sharepoint.sharepoint",
+      "typeVersion": 1,
+      "position": [1664, 320],
+      "id": "a2da6a45-6106-4c8a-92a3-30622c4f8c73",
+      "name": "Salva template renderizado do contrato em PDF",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "operation": "createFolder",
+        "siteId": "",
+        "libraryId": "",
+        "filePath": "={{ $json.pastaDoCliente }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-microsoft-sharepoint.sharepoint",
+      "typeVersion": 1,
+      "position": [768, 32],
+      "id": "73ec9cf3-70cb-4f35-a982-607955c7c446",
+      "name": "Cria pasta do cliente",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "jsCode": "return {\n  CAMINHO_DA_PASTA_DE_MODELOS: '/Modelos de Documentos',\n  CAMINHO_DA_PASTA_DE_CLIENTES: '/Clientes'\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [320, 32],
+      "id": "8abe4a7b-8296-4cdb-a97b-2adba867139d",
+      "name": "Define configurações"
+    },
+    {
+      "parameters": {
+        "formTitle": "Geração de Documentos",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Serviço",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "BPC"
+                  },
+                  {
+                    "option": "Aposentadoria"
+                  },
+                  {
+                    "option": "Salário-Maternidade"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Nome completo",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "CPF",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "RG",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Gênero",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Masculino"
+                  },
+                  {
+                    "option": "Feminino"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Estado Civil",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Solteiro(a)"
+                  },
+                  {
+                    "option": "Casado(a)"
+                  },
+                  {
+                    "option": "Divorciado(a)"
+                  },
+                  {
+                    "option": "Viúvo(a)"
+                  },
+                  {
+                    "option": "União Estável"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Nacionalidade",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Endereço",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Bairro",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Cidade",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "UF",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "AC"
+                  },
+                  {
+                    "option": "AL"
+                  },
+                  {
+                    "option": "AP"
+                  },
+                  {
+                    "option": "AM"
+                  },
+                  {
+                    "option": "BA"
+                  },
+                  {
+                    "option": "CE"
+                  },
+                  {
+                    "option": "DF"
+                  },
+                  {
+                    "option": "ES"
+                  },
+                  {
+                    "option": "GO"
+                  },
+                  {
+                    "option": "MA"
+                  },
+                  {
+                    "option": "MT"
+                  },
+                  {
+                    "option": "MS"
+                  },
+                  {
+                    "option": "MG"
+                  },
+                  {
+                    "option": "PA"
+                  },
+                  {
+                    "option": "PB"
+                  },
+                  {
+                    "option": "PR"
+                  },
+                  {
+                    "option": "PE"
+                  },
+                  {
+                    "option": "PI"
+                  },
+                  {
+                    "option": "RJ"
+                  },
+                  {
+                    "option": "RN"
+                  },
+                  {
+                    "option": "RS"
+                  },
+                  {
+                    "option": "RO"
+                  },
+                  {
+                    "option": "RR"
+                  },
+                  {
+                    "option": "SC"
+                  },
+                  {
+                    "option": "SP"
+                  },
+                  {
+                    "option": "SE"
+                  },
+                  {
+                    "option": "TO"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [96, 32],
+      "id": "fd284c5f-cc46-4987-b137-ca3916f5ca0d",
+      "name": "No envio do formulário"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get template - Contrato": {
+      "main": [
+        [
+          {
+            "node": "Renderiza template do contrato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Formata dados": {
+      "main": [
+        [
+          {
+            "node": "Cria pasta do cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Baixa template da procuração": {
+      "main": [
+        [
+          {
+            "node": "Renderiza template da procuração",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Renderiza template da procuração": {
+      "main": [
+        [
+          {
+            "node": "Converte template renderizando da procuração para PDF",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Salva template renderizado da procuração em DOCX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Converte template renderizando da procuração para PDF": {
+      "main": [
+        [
+          {
+            "node": "Salva template renderizado da procuração em PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Converte template renderizando do contrato para PDF": {
+      "main": [
+        [
+          {
+            "node": "Salva template renderizado do contrato em PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Renderiza template do contrato": {
+      "main": [
+        [
+          {
+            "node": "Converte template renderizando do contrato para PDF",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Salva template renderizado do contrato em DOCX",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Salva template renderizado da procuração em DOCX": {
+      "main": [[], []]
+    },
+    "Salva template renderizado do contrato em DOCX": {
+      "main": [[], []]
+    },
+    "Salva template renderizado da procuração em PDF": {
+      "main": [[], []]
+    },
+    "Salva template renderizado do contrato em PDF": {
+      "main": [[]]
+    },
+    "Cria pasta do cliente": {
+      "main": [
+        [
+          {
+            "node": "Baixa template da procuração",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get template - Contrato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define configurações": {
+      "main": [
+        [
+          {
+            "node": "Formata dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No envio do formulário": {
+      "main": [
+        [
+          {
+            "node": "Define configurações",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
